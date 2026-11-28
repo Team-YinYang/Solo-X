@@ -299,7 +299,12 @@ mod tests {
     #[test]
     fn currency_metadata_is_bounded_and_deterministic() {
         assert!(validate_currency_metadata("Campus Dollar", "CAMP", "").is_ok());
-        assert!(validate_currency_metadata("Campus Dollar", "CAMP1", "https://example.com/camp.json").is_ok());
+        assert!(validate_currency_metadata(
+            "Campus Dollar",
+            "CAMP1",
+            "https://example.com/camp.json"
+        )
+        .is_ok());
         assert!(validate_currency_metadata("", "CAMP", "").is_err());
         assert!(validate_currency_metadata(" Campus Dollar", "CAMP", "").is_err());
         assert!(validate_currency_metadata("Campus Dollar", "camp", "").is_err());
