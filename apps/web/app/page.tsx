@@ -68,7 +68,7 @@ export default function HomePage() {
 
       <footer className="footer">
         <span>Built by Team YinYang · Powered by Solana</span>
-        <span>Foundation preview · Not audited · No real funds</span>
+        <span>Test-network MVP · Not audited · No real funds</span>
       </footer>
     </main>
   );

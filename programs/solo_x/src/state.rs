@@ -369,7 +369,7 @@ mod tests {
         currency.vault_bump = currency.vault_bump.wrapping_add(1);
         assert!(currency.validate_addresses(&program, &state).is_err());
         let (mut currency, state) = fixture(program);
-        currency.version = 2;
+        currency.version = CURRENCY_STATE_VERSION.wrapping_add(1);
         assert!(currency.validate_addresses(&program, &state).is_err());
     }
 

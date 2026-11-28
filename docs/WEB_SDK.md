@@ -12,7 +12,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. The landing page links to the workspace preview at `/workspace`; no wallet or live protocol transactions are wired in yet. `.env.example` contains **public** devnet defaults, never credentials. For localnet use `NEXT_PUBLIC_SOLANA_NETWORK=localnet` and `NEXT_PUBLIC_SOLANA_RPC_URL=http://127.0.0.1:8899` in your ignored `.env.local`.
+Open http://localhost:3000. The landing page links to the live protocol workspace at `/workspace`. Currency creation, minting, redemption, conversion, transfers, discovery and reserve reads are wired to the configured Solo-X program. `.env.example` contains only public test-network defaults, never credentials. For localnet use `NEXT_PUBLIC_SOLANA_NETWORK=localnet` and `NEXT_PUBLIC_SOLANA_RPC_URL=http://127.0.0.1:8899` in your ignored `.env.local`.
 
 ## Quality gates
 
@@ -39,4 +39,4 @@ The workspace provides wallet-gated mint/redeem, conversion, transfer, and RPC r
 
 The workspace package directories are `apps/web` and `packages/sdk`. Install from the repository root so npm links the SDK workspace correctly.
 
-**Security:** This is an unaudited foundation preview. Use a local validator or devnet only; never deposit real funds.
+**Security:** This is an unaudited test-network MVP. Use a local validator or test network only; never deposit real funds.
