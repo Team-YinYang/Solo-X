@@ -40,6 +40,7 @@ export type {
   RedeemCurrencyAccounts,
   ConvertCurrencyAccounts,
   BuildSoloXOptions,
+  SoloXCurrencyMetadata,
   SoloXPdaResolver,
   SoloXCurrencyAddresses,
   SoloXRpcAccount,

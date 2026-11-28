@@ -1,6 +1,6 @@
 # Currency state and account constraints — issue #4
 
-This documents the **MVP interface**, not a deployed or audited program. The Rust implementation lives in `programs/solo_x/src/state.rs`. The Anchor workspace and currency initialization instruction are implemented; minting, redemption, and conversion remain separate issues. Use local validator or devnet test tokens only.
+This documents the unaudited test-network MVP. The Rust implementation lives in `programs/solo_x/src/state.rs`. Currency initialization, minting, redemption and conversion are implemented. Use local-validator or test-network tokens only.
 
 ## PDA derivations
 
@@ -20,7 +20,7 @@ All PDAs are derived with the deployed **Solo-X program ID** (not the SPL Token 
 
 | Field | Type | Bytes | Meaning |
 | --- | --- | ---: | --- |
-| `version` | `u8` | 1 | Current layout version 1 |
+| `version` | `u8` | 1 | Current layout version 2 |
 | `creator` | `Pubkey` | 32 | Informational issuer identity |
 | `issued_mint` | `Pubkey` | 32 | Six-decimal currency mint |
 | `collateral_mint` | `Pubkey` | 32 | Configured test-USDC mint |
@@ -29,8 +29,11 @@ All PDAs are derived with the deployed **Solo-X program ID** (not the SPL Token 
 | `state_bump` | `u8` | 1 | Currency PDA bump |
 | `vault_bump` | `u8` | 1 | Vault PDA bump |
 | `authority_bump` | `u8` | 1 | Authority PDA bump |
+| `name` | Borsh `String` | 4 + up to 32 | Issuer-defined display name |
+| `symbol` | Borsh `String` | 4 + up to 10 | Issuer-defined uppercase symbol |
+| `metadata_uri` | Borsh `String` | 4 + up to 200 | Optional HTTPS metadata document |
 
-**Allocate `8 + CurrencyState::INIT_SPACE` = 172 bytes.** The state does not record collateral balances or mint supply; later instructions must read the actual SPL vault balance and mint supply. Donations or direct token burns may create excess reserves.
+**Allocate `8 + CurrencyState::INIT_SPACE` = 426 bytes.** The state does not cache collateral balances or mint supply; clients read the actual SPL vault balance and mint supply. Donations or direct token burns may create excess reserves.
 
 ## Validation rules
 
@@ -39,7 +42,7 @@ All PDAs are derived with the deployed **Solo-X program ID** (not the SPL Token 
 - Issued and collateral mints must differ and use **exactly six decimals**. The currency mint authority must be the currency authority PDA, and its freeze authority must be absent.
 - The vault must have the exact derived PDA address, the configured collateral mint, the matching currency authority as token owner, **no delegate** and **no close authority**.
 - The initializer in issue #5 must check the collateral mint against a trusted configured **test-USDC allowlist** before storing it. Checking that an account matches the value already stored in `CurrencyState` is **not** an allowlist; this module does not implement one.
-- Future mint/redeem/convert instructions must reuse these checks, check user authority and reserve invariants, use checked arithmetic, reject zero-value operations, and execute token changes atomically. No mint, withdrawal, or collateral transfer instruction is added by this issue.
+- Mint, redeem and convert instructions reuse these checks, check user authority and reserve invariants, use checked arithmetic, reject zero-value operations, and execute token changes atomically.
 
 ## Errors and test coverage
 
@@ -53,4 +56,4 @@ Seven Rust unit tests are included for valid derivations and rejection of **cros
 2. Reuse `ValidateCurrency` in later instruction contexts and call `.validate(ctx.program_id)?` after Anchor's account constraints, before CPI token operations.
 3. Run `cargo test` and `anchor test` on the initialized workspace and add local-validator tests covering foreign-owned state/mints, wrong SPL Token program, vault delegation and account substitutions.
 
-**Verification status:** The repository now includes a Cargo/Anchor workspace and a two-currency local-validator integration test. No successful local-validator run is claimed until the pinned Solana and Anchor toolchain is installed and `anchor test` completes. Code must pass those checks before deployment or use with assets.
+**Verification status:** The repository includes Rust unit tests, TypeScript SDK/web tests and a two-currency local-validator integration test. A source-level test pass does not replace a funded wallet lifecycle rehearsal or an independent security audit.

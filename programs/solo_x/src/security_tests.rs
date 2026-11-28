@@ -25,6 +25,9 @@ fn currency_fixture(program_id: &Pubkey, issued_mint: Pubkey) -> (CurrencyState,
             state_bump,
             vault_bump,
             authority_bump,
+            name: "Campus Dollar".to_owned(),
+            symbol: "CAMP".to_owned(),
+            metadata_uri: String::new(),
         },
         key,
     )
@@ -109,6 +112,9 @@ impl SecurityFixtureClone for CurrencyState {
             state_bump: self.state_bump,
             vault_bump: self.vault_bump,
             authority_bump: self.authority_bump,
+            name: self.name.clone(),
+            symbol: self.symbol.clone(),
+            metadata_uri: self.metadata_uri.clone(),
         }
     }
 }

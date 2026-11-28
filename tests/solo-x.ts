@@ -37,7 +37,7 @@ describe("solo-x", () => {
       );
 
       await program.methods
-        .createCurrency()
+        .createCurrency("Campus Dollar", "CAMP", "https://example.com/camp.json")
         .accounts({
           creator: provider.wallet.publicKey,
           issuedMint: issuedMint.publicKey,
@@ -68,6 +68,9 @@ describe("solo-x", () => {
     assert.equal(secondState.issuedMint.toBase58(), second.issuedMint.toBase58());
     assert.equal(firstState.collateralVault.toBase58(), first.collateralVault.toBase58());
     assert.equal(secondState.collateralVault.toBase58(), second.collateralVault.toBase58());
+    assert.equal(firstState.name, "Campus Dollar");
+    assert.equal(firstState.symbol, "CAMP");
+    assert.equal(firstState.metadataUri, "https://example.com/camp.json");
 
     for (const currency of [first, second]) {
       const mintAccount = await provider.connection.getAccountInfo(currency.issuedMint);

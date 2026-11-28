@@ -19,8 +19,9 @@ test("workspace includes compact wallet, creation, and minting panels", () => {
   assert.match(source, /CreateCurrencyPanel/);
   assert.match(source, /MintRedeemPanel/);
   assert.match(source, /<WalletPanel \/>/);
-  assert.match(source, /Test network and local validator only/);
+  assert.match(source, /Test network only/);
   assert.doesNotMatch(source, /id="wallet"/);
+  assert.doesNotMatch(source, /value: "CAMP"|value: "100"|value: "250"|value: "100%"/);
 });
 
 test("wallet control uses wallet-standard discovery and exposes address and disconnect states", () => {
@@ -47,21 +48,22 @@ test("workspace includes conversion, transfer, and RPC reserve transparency tool
   assert.match(dashboard, /Mint in explorer/);
 });
 
-test("ordinary token creation remains separate from backed Solo-X flows", () => {
+test("workspace is focused on backed Solo-X lifecycle flows", () => {
   const workspace = fs.readFileSync(path.join(app, "app/workspace/page.tsx"), "utf8");
-  const source = fs.readFileSync(path.join(app, "components/ordinary-token-panel.tsx"), "utf8");
-  assert.match(workspace, /OrdinaryTokenPanel/);
-  assert.match(source, /not backed, redeemable, or convertible/);
-  assert.match(source, /never creates a Solo-X currency state or collateral vault/);
+  assert.match(workspace, /CurrencyDiscoveryPanel/);
+  assert.match(workspace, /BulkTransferPanel/);
+  assert.match(workspace, /HistoryReconciliationPanel/);
+  assert.doesNotMatch(workspace, /OrdinaryTokenPanel|CurrencyMetadataPanel/);
 });
 
-test("metadata is optional, address-first, and rejects unsafe branding URLs", () => {
-  const workspace = fs.readFileSync(path.join(app, "app/workspace/page.tsx"), "utf8");
-  const source = fs.readFileSync(path.join(app, "components/currency-metadata-panel.tsx"), "utf8");
-  assert.match(workspace, /CurrencyMetadataPanel/);
-  assert.match(source, /url.protocol === "https:"/);
-  assert.match(source, /Duplicate names are allowed/);
-  assert.match(source, /cannot change backing/);
+test("currency identity is user-defined and encoded into the create instruction", () => {
+  const source = fs.readFileSync(path.join(app, "components/create-currency-panel.tsx"), "utf8");
+  const protocol = fs.readFileSync(path.join(app, "components/protocol.ts"), "utf8");
+  assert.match(source, /Stablecoin name/);
+  assert.match(source, /Symbol/);
+  assert.match(source, /encodeCreateCurrencyData/);
+  assert.match(protocol, /metadataUri\.startsWith\("https:\/\/"\)/);
+  assert.match(protocol, /CURRENCY_STATE_VERSION = 2/);
 });
 
 test("environment example contains only public devnet configuration", () => {

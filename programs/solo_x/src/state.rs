@@ -5,8 +5,11 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{Mint, Token, TokenAccount};
 
-pub const CURRENCY_STATE_VERSION: u8 = 1;
+pub const CURRENCY_STATE_VERSION: u8 = 2;
 pub const CURRENCY_DECIMALS: u8 = 6;
+pub const MAX_CURRENCY_NAME_BYTES: usize = 32;
+pub const MAX_CURRENCY_SYMBOL_BYTES: usize = 10;
+pub const MAX_METADATA_URI_BYTES: usize = 200;
 pub const CURRENCY_SEED: &[u8] = b"currency";
 pub const VAULT_SEED: &[u8] = b"vault";
 pub const AUTHORITY_SEED: &[u8] = b"authority";
@@ -38,6 +41,33 @@ pub fn validate_collateral(mint: &Pubkey, decimals: u8, token_program: &Pubkey) 
     Ok(())
 }
 
+/// Validate the issuer-defined identity stored in every currency account.
+/// The mint address remains the canonical identity; these fields provide a
+/// human-readable name without trusting browser-local placeholder metadata.
+pub fn validate_currency_metadata(name: &str, symbol: &str, metadata_uri: &str) -> Result<()> {
+    require!(
+        !name.is_empty()
+            && name.trim() == name
+            && name.len() <= MAX_CURRENCY_NAME_BYTES
+            && !name.chars().any(char::is_control),
+        CurrencyError::InvalidName
+    );
+    require!(
+        !symbol.is_empty()
+            && symbol.len() <= MAX_CURRENCY_SYMBOL_BYTES
+            && symbol
+                .bytes()
+                .all(|byte| byte.is_ascii_uppercase() || byte.is_ascii_digit()),
+        CurrencyError::InvalidSymbol
+    );
+    require!(
+        metadata_uri.len() <= MAX_METADATA_URI_BYTES
+            && (metadata_uri.is_empty() || metadata_uri.starts_with("https://")),
+        CurrencyError::InvalidMetadataUri
+    );
+    Ok(())
+}
+
 /// PDA: ["currency", issued_mint]. No issuer-supplied authority.
 #[account]
 #[derive(InitSpace)]
@@ -56,6 +86,15 @@ pub struct CurrencyState {
     pub state_bump: u8,
     pub vault_bump: u8,
     pub authority_bump: u8,
+    /// Issuer-defined, on-chain display name. Mint address remains canonical.
+    #[max_len(32)]
+    pub name: String,
+    /// Uppercase alphanumeric ticker chosen by the issuer.
+    #[max_len(10)]
+    pub symbol: String,
+    /// Optional HTTPS JSON metadata URI for external presentation clients.
+    #[max_len(200)]
+    pub metadata_uri: String,
 }
 
 impl CurrencyState {
@@ -65,6 +104,7 @@ impl CurrencyState {
             CURRENCY_STATE_VERSION,
             CurrencyError::InvalidVersion
         );
+        validate_currency_metadata(&self.name, &self.symbol, &self.metadata_uri)?;
         require_keys_neq!(
             self.issued_mint,
             self.collateral_mint,
@@ -199,6 +239,12 @@ pub enum CurrencyError {
     InsufficientHolderBalance,
     #[msg("Issued mint has insufficient outstanding supply")]
     InsufficientSupply,
+    #[msg("Currency name must be 1-32 bytes with no surrounding whitespace or control characters")]
+    InvalidName,
+    #[msg("Currency symbol must be 1-10 uppercase alphanumeric characters")]
+    InvalidSymbol,
+    #[msg("Metadata URI must be empty or an HTTPS URL no longer than 200 bytes")]
+    InvalidMetadataUri,
     #[msg("Collateral vault has insufficient funds")]
     InsufficientReserves,
     #[msg("Currency collateral balance is below outstanding supply")]
@@ -232,6 +278,9 @@ mod tests {
                 state_bump,
                 vault_bump,
                 authority_bump,
+                name: "Campus Dollar".to_owned(),
+                symbol: "CAMP".to_owned(),
+                metadata_uri: "https://example.com/camp.json".to_owned(),
             },
             state,
         )
@@ -245,6 +294,18 @@ mod tests {
         assert!(validate_collateral(&DEVNET_TEST_USDC_MINT, 9, &token).is_err());
         assert!(validate_collateral(&DEVNET_TEST_USDC_MINT, 0, &token).is_err());
         assert!(validate_collateral(&DEVNET_TEST_USDC_MINT, 6, &Pubkey::new_unique()).is_err());
+    }
+
+    #[test]
+    fn currency_metadata_is_bounded_and_deterministic() {
+        assert!(validate_currency_metadata("Campus Dollar", "CAMP", "").is_ok());
+        assert!(validate_currency_metadata("Campus Dollar", "CAMP1", "https://example.com/camp.json").is_ok());
+        assert!(validate_currency_metadata("", "CAMP", "").is_err());
+        assert!(validate_currency_metadata(" Campus Dollar", "CAMP", "").is_err());
+        assert!(validate_currency_metadata("Campus Dollar", "camp", "").is_err());
+        assert!(validate_currency_metadata("Campus Dollar", "CAMP-USD", "").is_err());
+        assert!(validate_currency_metadata("Campus Dollar", "CAMP", "http://example.com").is_err());
+        assert!(validate_currency_metadata(&"x".repeat(33), "CAMP", "").is_err());
     }
 
     #[test]
