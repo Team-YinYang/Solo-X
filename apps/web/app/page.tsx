@@ -19,7 +19,6 @@ export default function HomePage() {
 
       <section className="hero">
         <div className="hero-copy">
-          <span className="eyebrow"><i aria-hidden="true" /> Stablecoin infrastructure on Solana</span>
           <h1>Create stablecoins, <span>not code.</span></h1>
           <p className="lede">
             Launch your own collateral-backed currency. Create, issue, exchange,
@@ -28,11 +27,6 @@ export default function HomePage() {
           <div className="hero-actions">
             <Link className="action" href="/workspace">Enter workspace <span aria-hidden="true">↗</span></Link>
             <a className="text-action" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a>
-          </div>
-          <div className="trust-row" aria-label="Protocol features">
-            <span><b aria-hidden="true">◆</b> Built on Solana</span>
-            <span><b aria-hidden="true">●</b> USDC-backed</span>
-            <span><b aria-hidden="true">⌁</b> Permissionless</span>
           </div>
         </div>
 
@@ -56,7 +50,6 @@ export default function HomePage() {
 
       <section className="how-section" id="how-it-works">
         <div>
-          <span className="eyebrow"><i aria-hidden="true" /> Simple by design</span>
           <h2>From collateral to currency in three moves.</h2>
         </div>
         <ol className="steps">
