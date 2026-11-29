@@ -8,9 +8,9 @@ Built by **Team YinYang**.
 
 ## Overview
 
-Solo-X is a proposed wallet-first issuance and settlement protocol for custom collateral-backed currencies on Solana. It combines a no-code workspace with reusable on-chain instructions and a TypeScript SDK, allowing issuers and integrators to use a common reserve and redemption model.
+Solo-X is a wallet-first issuance and settlement protocol for custom collateral-backed currencies on Solana. It combines a no-code workspace with reusable on-chain instructions and a TypeScript SDK, allowing issuers and integrators to use a common reserve and redemption model.
 
-**Development status:** Pre-MVP. The protocol and interface described here are design targets, not production services.
+**Development status:** Test-network MVP. Currency creation, minting, transfers, conversion, redemption, discovery and reserve inspection are implemented. The protocol is unaudited and is not authorized for mainnet or real funds.
 
 ## Problem statement
 
@@ -42,7 +42,7 @@ Ordinary token creation is a complementary feature, separate from collateral-bac
 
 ## Protocol lifecycle
 
-| Operation | Proposed behavior |
+| Operation | Implemented test-network behavior |
 |---|---|
 | Create | Initialize currency state, SPL mint and isolated collateral vault. |
 | Mint | Deposit configured USDC and issue equal base units atomically. |
@@ -51,11 +51,11 @@ Ordinary token creation is a complementary feature, separate from collateral-bac
 | Redeem | Burn issued tokens and release matching collateral. |
 | Inspect | Read mint supply and vault balances through Solana RPC. |
 
-For example, depositing 100 test USDC would issue 100 units of a six-decimal custom currency. Redeeming 25 units would burn those units and return 25 test USDC. This illustrates the intended accounting model, not a live transaction.
+Depositing test USDC issues an equal number of six-decimal currency units. Redeeming those units burns them and atomically returns the same base-unit amount of test collateral.
 
 ## Product experience
 
-The proposed interface uses a white canvas, Outfit typography and a purple (#9945FF) to green (#14F195) gradient. The landing page leads to an Enter Workspace action; the workspace uses feature cards rather than a permanent sidebar. Planned flows cover currency creation, reserve management, minting, transfers, conversion and redemption. Wallet signatures authorize transactions; the frontend does not hold private keys.
+The interface uses a dark canvas, Outfit typography and purple-to-green ambient gradients. The workspace provides currency creation, reserve inspection, minting, transfers, conversion, redemption, discovery and activity reconciliation. Wallet signatures authorize transactions; the frontend never holds private keys.
 
 ## Architecture
 
@@ -107,7 +107,7 @@ Solo-X aims to expand access to Solana financial infrastructure, generate recurr
 
 ## Getting started
 
-The repository is in its foundation phase. Clone it to review the architecture and contribution guidelines:
+Clone the repository to run the test-network MVP or review the architecture:
 
 ```bash
 git clone https://github.com/Team-YinYang/Solo-X.git
@@ -116,7 +116,7 @@ cd Solo-X
 
 The Anchor workspace is ready for local development. Follow the [local setup guide](docs/SETUP.md) to install the pinned toolchain, start a validator and run the smoke test.
 
-The Next.js/SDK workspaces are scaffolded in `apps/web` and `packages/sdk`. With Node 22 and npm 10, run `npm ci`, `npm run dev`, `npm run lint`, `npm run typecheck`, `npm run build`, and `npm run test`. See [web and SDK setup](docs/WEB_SDK.md) and [wallet connection](docs/WALLET.md). The wallet panel is limited to proof-of-ownership on devnet or localnet; protocol transactions are not yet implemented. See [ROADMAP.md](ROADMAP.md) for milestones.
+The Next.js app and SDK live in `apps/web` and `packages/sdk`. With Node 22 and npm 10, run `npm ci`, `npm run dev`, `npm run lint`, `npm run typecheck`, `npm run build`, and `npm run test`. See [web and SDK setup](docs/WEB_SDK.md) and [wallet connection](docs/WALLET.md). Protocol transactions require the configured Solo-X program, test SOL for fees, and test USDC collateral.
 
 ## Proposed technology stack
 
@@ -181,4 +181,4 @@ system from deploying a program.
 
 ## Status and security
 
-Early development. Features above are planned, not deployed. No audited program exists yet. Use local validator or devnet with clearly labelled test collateral only. Do not deposit real funds. SOL-backed issuance requires a separate oracle, liquidation and bad-debt design. License selection is pending team approval.
+Test-network MVP. No audited program exists. Use a local validator or test network with clearly labelled test collateral only, and never deposit real funds. SOL-backed issuance requires a separate oracle, liquidation and bad-debt design. License selection is pending team approval.

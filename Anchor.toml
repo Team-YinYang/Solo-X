@@ -7,7 +7,10 @@ seeds = false
 skip-lint = false
 
 [programs.localnet]
-solo_x = "Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS"
+solo_x = "GK9pWR28y9VvwwRoaCGu5duHJvYH96kPjDEjXQgSazmb"
+
+[programs.devnet]
+solo_x = "GK9pWR28y9VvwwRoaCGu5duHJvYH96kPjDEjXQgSazmb"
 
 [registry]
 url = "https://api.apr.dev"

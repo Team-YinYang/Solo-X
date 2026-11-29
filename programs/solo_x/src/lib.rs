@@ -9,11 +9,11 @@ pub mod state;
 pub use conversion::*;
 
 use state::{
-    validate_collateral, CurrencyError, CurrencyState, AUTHORITY_SEED, CURRENCY_DECIMALS,
-    CURRENCY_SEED, VAULT_SEED,
+    validate_collateral, validate_currency_metadata, CurrencyError, CurrencyState, AUTHORITY_SEED,
+    CURRENCY_DECIMALS, CURRENCY_SEED, VAULT_SEED,
 };
 
-declare_id!("Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS");
+declare_id!("GK9pWR28y9VvwwRoaCGu5duHJvYH96kPjDEjXQgSazmb");
 
 /// Solo-X on-chain program.
 ///
@@ -32,12 +32,18 @@ pub mod solo_x {
     /// Creates one zero-supply, six-decimal currency and its isolated collateral
     /// vault. The creator is recorded for attribution only: both token accounts
     /// are controlled by the per-currency authority PDA.
-    pub fn create_currency(ctx: Context<CreateCurrency>) -> Result<()> {
+    pub fn create_currency(
+        ctx: Context<CreateCurrency>,
+        name: String,
+        symbol: String,
+        metadata_uri: String,
+    ) -> Result<()> {
         validate_collateral(
             &ctx.accounts.collateral_mint.key(),
             ctx.accounts.collateral_mint.decimals,
             &ctx.accounts.token_program.key(),
         )?;
+        validate_currency_metadata(&name, &symbol, &metadata_uri)?;
 
         let currency = &mut ctx.accounts.currency;
         currency.version = state::CURRENCY_STATE_VERSION;
@@ -49,6 +55,9 @@ pub mod solo_x {
         currency.state_bump = ctx.bumps.currency;
         currency.vault_bump = ctx.bumps.collateral_vault;
         currency.authority_bump = ctx.bumps.authority;
+        currency.name = name;
+        currency.symbol = symbol;
+        currency.metadata_uri = metadata_uri;
 
         currency.validate_addresses(ctx.program_id, &currency.key())
     }

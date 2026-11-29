@@ -42,15 +42,15 @@ export default function HomePage() {
           <article className="asset-card usdc-card">
             <div className="asset-icon mint">U</div>
             <div><span>Deposit collateral</span><strong>USDC</strong></div>
-            <b>100</b>
+            <b>Collateral</b>
           </article>
           <div className="conversion-node" aria-hidden="true"><span>1:1</span></div>
           <article className="asset-card currency-card">
             <div className="asset-icon violet">Y</div>
             <div><span>Mint matching units</span><strong>Your currency</strong></div>
-            <b>100</b>
+            <b>Issued</b>
           </article>
-          <div className="reserve-pill"><span>Reserve ratio</span><strong>100%</strong></div>
+          <div className="reserve-pill"><span>Backing</span><strong>Verified on-chain</strong></div>
         </div>
       </section>
 
@@ -68,7 +68,7 @@ export default function HomePage() {
 
       <footer className="footer">
         <span>Built by Team YinYang · Powered by Solana</span>
-        <span>Foundation preview · Not audited · No real funds</span>
+        <span>Test-network MVP · Not audited · No real funds</span>
       </footer>
     </main>
   );

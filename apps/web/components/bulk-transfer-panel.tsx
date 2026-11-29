@@ -1,13 +1,13 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
 import { Buffer } from "buffer";
 import { executeBulkTransfers, planBulkTransfers, type TransferResult, type BulkTransport } from "@solo-x/sdk";
 import { parseAmount } from "./amount";
 import { loadAccounts, verifiedConnection } from "./currency-transactions";
+import { TOKEN, associatedTokenAddress, createAssociatedTokenInstruction } from "./protocol";
 
-const TOKEN = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
 const STORAGE = "solo-x-bulk-v1";
 type Saved = { scope: string; entries: Array<Omit<TransferResult,"row"> & {row: {id:string; recipient:string; amount:string}}> };
 
@@ -19,6 +19,11 @@ export function BulkTransferPanel() {
   const [message,setMessage] = useState("");
   const [busy,setBusy] = useState(false);
   const running = useRef(false);
+  useEffect(() => {
+    const update = (event: Event) => setMint((event as CustomEvent<{ mint: string }>).detail.mint);
+    window.addEventListener("solo-x:currency-created", update);
+    return () => window.removeEventListener("solo-x:currency-created", update);
+  }, []);
   async function run(retry: boolean) {
     if (running.current) return;
     running.current = true; setBusy(true); setMessage("");
@@ -53,15 +58,18 @@ export function BulkTransferPanel() {
           async prepare(row) {
             if(wallet.publicKey?.toBase58()!==holder.toBase58()) throw new Error("Wallet changed.");
             const source = await loadAccounts(connection,holder,issued);
-            if(row.amount>source.issuedAccount.balance) throw new Error("Insufficient issued balance.");
+            if(!source.issuedAccount.exists || row.amount>source.issuedAccount.balance) throw new Error(`Insufficient ${source.symbol} balance.`);
             const recipient = new PublicKey(row.recipient);
-            const accounts = await connection.getTokenAccountsByOwner(recipient,{mint:issued});
-            const destination = accounts.value.find(({account})=>account.owner.equals(TOKEN)&&account.data.length===165&&account.data[108]===1);
-            if(!destination || destination.pubkey.equals(source.issuedAccount.key)) throw new Error("Recipient needs a distinct initialized token account.");
+            const destination = associatedTokenAddress(recipient, issued);
+            if(destination.equals(source.issuedAccount.key)) throw new Error("Recipient must be different from the sender.");
+            const destinationInfo = await connection.getAccountInfo(destination,"confirmed");
+            if(destinationInfo && (!destinationInfo.owner.equals(TOKEN)||destinationInfo.data.length!==165||destinationInfo.data[108]!==1)) throw new Error("Recipient token account is invalid.");
             const data=Buffer.alloc(10); data[0]=12; data.writeBigUInt64LE(row.amount,1); data[9]=6;
-            const keys=[source.issuedAccount.key,issued,destination.pubkey,holder].map((pubkey,i)=>({pubkey,isSigner:i===3,isWritable:i===0||i===2}));
+            const keys=[source.issuedAccount.key,issued,destination,holder].map((pubkey,i)=>({pubkey,isSigner:i===3,isWritable:i===0||i===2}));
             const block=await connection.getLatestBlockhash("confirmed");
-            const tx=new Transaction({feePayer:holder,blockhash:block.blockhash,lastValidBlockHeight:block.lastValidBlockHeight}).add(new TransactionInstruction({programId:TOKEN,keys,data}));
+            const tx=new Transaction({feePayer:holder,blockhash:block.blockhash,lastValidBlockHeight:block.lastValidBlockHeight});
+            if(!destinationInfo) tx.add(createAssociatedTokenInstruction(holder,recipient,issued));
+            tx.add(new TransactionInstruction({programId:TOKEN,keys,data}));
             const signed=await wallet.signTransaction!(tx);
             const bytes=signed.serialize();
             const signatureBytes=signed.signature;
@@ -85,7 +93,7 @@ export function BulkTransferPanel() {
     } catch(error){setMessage(error instanceof Error?error.message:String(error));}
     finally{running.current=false;setBusy(false);}
   }
-  return <article className="module"><h2>Bulk token transfers</h2><p>Test funds only. Up to 20 recipients with existing token accounts. Enter one wallet address,amount per line.</p>
+  return <article className="module"><h2>Bulk token transfers</h2><p>Send to up to 20 wallet addresses. Missing recipient token accounts are created automatically. Enter one wallet address,amount per line.</p>
     <label>Issued mint <input value={mint} disabled={busy} onChange={e=>setMint(e.target.value)}/></label>
     <label>Recipients <textarea value={input} disabled={busy} onChange={e=>setInput(e.target.value)}/></label>
     <button type="button" disabled={busy||!mint||!input} onClick={()=>void run(false)}>Send batch</button>

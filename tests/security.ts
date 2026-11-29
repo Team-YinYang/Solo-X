@@ -36,7 +36,11 @@ describe("Solo-X adversarial security (#15) [local validator]", () => {
       tokenProgram,
       systemProgram: anchor.web3.SystemProgram.programId,
     };
-    await program.methods.createCurrency().accounts(accounts).signers([issuedMint]).rpc();
+    await program.methods
+      .createCurrency("Security Test", "SEC", "")
+      .accounts(accounts)
+      .signers([issuedMint])
+      .rpc();
     return { issuedMint, accounts };
   }
 

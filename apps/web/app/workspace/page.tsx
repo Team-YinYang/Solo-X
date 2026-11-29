@@ -1,19 +1,20 @@
 import Image from "next/image";
 import Link from "next/link";
+import { BulkTransferPanel } from "../../components/bulk-transfer-panel";
 import { ConversionTransferPanel } from "../../components/conversion-transfer-panel";
 import { CreateCurrencyPanel } from "../../components/create-currency-panel";
-import { CurrencyMetadataPanel } from "../../components/currency-metadata-panel";
+import { CurrencyDiscoveryPanel } from "../../components/currency-discovery-panel";
+import { HistoryReconciliationPanel } from "../../components/history-reconciliation-panel";
 import { MintRedeemPanel } from "../../components/mint-redeem-panel";
-import { OrdinaryTokenPanel } from "../../components/ordinary-token-panel";
 import { ReserveDashboard } from "../../components/reserve-dashboard";
 import { WalletPanel } from "../../components/wallet-panel";
 
 const tools = [
-  { href: "#create-tool", number: "01", title: "Create currency", detail: "Launch a USDC-backed stablecoin.", label: "Currency symbol", value: "CAMP", accent: "USDC collateral", featured: true },
-  { href: "#exchange-tool", number: "02", title: "Exchange", detail: "Convert compatible currencies.", label: "You receive", value: "100", accent: "1:1 conversion" },
-  { href: "#reserve-tool", number: "03", title: "My currencies", detail: "Inspect supply and reserve health.", label: "Reserve ratio", value: "100%", accent: "Fully backed" },
-  { href: "#mint-tool", number: "04", title: "Mint & send", detail: "Issue and distribute test units.", label: "Deposit USDC", value: "250", accent: "250 units" },
-  { href: "#mint-tool", number: "05", title: "Redeem", detail: "Burn tokens to unlock USDC.", label: "You receive", value: "100", accent: "USDC" },
+  { href: "#create-tool", title: "Create currency", detail: "Set your name, symbol, and metadata, then create the mint and reserve vault on-chain.", status: "Configure", featured: true },
+  { href: "#directory-tool", title: "Currency directory", detail: "Load verified currencies, supplies, and reserves directly from the network.", status: "Live state" },
+  { href: "#mint-tool", title: "Mint & redeem", detail: "Deposit collateral to issue tokens or burn tokens to reclaim collateral.", status: "1:1 lifecycle" },
+  { href: "#exchange-tool", title: "Convert & transfer", detail: "Convert compatible currencies or send tokens to another wallet.", status: "Wallet signed" },
+  { href: "#reserve-tool", title: "Reserve health", detail: "Inspect current supply, reserves, backing ratio, and RPC freshness.", status: "Live balances" },
 ];
 
 export default function WorkspacePage() {
@@ -34,15 +35,14 @@ export default function WorkspacePage() {
       <section className="workspace-intro">
         <span className="eyebrow"><i aria-hidden="true" /> Currency workspace</span>
         <h1>Your currency. <span>Your rules.</span></h1>
-        <p className="lede">Choose a tool to get started. Connect your preferred Solana wallet, then create, mint, transfer, and redeem from one workspace.</p>
+        <p className="lede">Connect a Solana wallet, create a named currency, then mint, transfer, convert, inspect, and redeem it using verified on-chain state.</p>
       </section>
 
       <section className="tool-grid" aria-label="Solo-X tools">
         {tools.map((tool) => (
-          <a className={`tool-card${tool.featured ? " featured" : ""}`} href={tool.href} key={tool.number}>
-            <span className="tool-number">{tool.number}</span>
-            <div className="tool-copy"><h2>{tool.title}</h2><p>{tool.detail}</p><strong>Open tool <span aria-hidden="true">↗</span></strong></div>
-            <div className="tool-preview"><span>{tool.label}</span><b>{tool.value}</b><em>{tool.accent}</em></div>
+          <a className={`tool-card${tool.featured ? " featured" : ""}`} href={tool.href} key={tool.title}>
+            <div className="tool-copy"><h2>{tool.title}</h2><p>{tool.detail}</p><strong>Open tool</strong></div>
+            <span className="tool-status">{tool.status}</span>
           </a>
         ))}
       </section>
@@ -51,21 +51,22 @@ export default function WorkspacePage() {
         <div className="section-heading">
           <span className="eyebrow"><i aria-hidden="true" /> Live protocol tools</span>
           <h2>Build and manage your currency.</h2>
-          <p>Every action is prepared for review before your wallet signs it.</p>
+          <p>Values below come from your input or verified network state. Every write is reviewed before your wallet signs.</p>
         </div>
         <div className="protocol-grid">
           <div id="create-tool"><CreateCurrencyPanel /></div>
+          <div id="directory-tool"><CurrencyDiscoveryPanel /></div>
           <div id="reserve-tool"><ReserveDashboard /></div>
           <div id="mint-tool"><MintRedeemPanel /></div>
           <div id="exchange-tool"><ConversionTransferPanel /></div>
-          <CurrencyMetadataPanel />
-          <OrdinaryTokenPanel />
+          <BulkTransferPanel />
+          <HistoryReconciliationPanel />
         </div>
       </section>
 
       <footer className="footer">
-        <Link className="back" href="/">← Back to overview</Link>
-        <span>Test network and local validator only · No real funds</span>
+        <Link className="back" href="/">Back to overview</Link>
+        <span>Test network only · No real funds · Protocol has not been independently audited</span>
       </footer>
     </main>
   );
