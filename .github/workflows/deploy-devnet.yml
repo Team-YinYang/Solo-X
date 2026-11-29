@@ -53,5 +53,5 @@ jobs:
       - name: Verify deployed program
         shell: bash
         run: |
-          solana program show "$SOLO_X_PROGRAM_ID" --url "$SOLANA_URL"
+          solana program show "$SOLO_X_PROGRAM_ID" --url "$SOLANA_URL" --keypair deployer.json
           solana balance deployer.json --url "$SOLANA_URL"
